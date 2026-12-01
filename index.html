@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Almanac — weather & air</title>
+  <meta name="theme-color" content="#f3efe6" />
+  <meta name="description" content="Forecasts, hourly charts and air quality for any place." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Almanac" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Apply saved theme before first paint to avoid a flash.
+    (function () { var t = localStorage.getItem('almanac.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();
+  </script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="./">Almanac<span>.</span></a>
+
+    <div class="search" role="search">
+      <input id="search" type="search" placeholder="Find a place" autocomplete="off"
+             aria-label="Search location" aria-autocomplete="list" aria-controls="suggestions" />
+      <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+    </div>
+
+    <nav class="tools">
+      <button id="install" class="txt-btn install-btn" hidden>Install</button>
+      <button id="locate" class="txt-btn" aria-label="Use my location">Locate</button>
+      <button id="units" class="txt-btn" aria-label="Toggle units">°C</button>
+      <button id="theme" class="txt-btn theme-btn" aria-label="Theme: auto" title="Theme">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path class="half" d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg>
+        <span>Auto</span>
+      </button>
+    </nav>
+  </header>
+
+  <div id="recents" class="recents" aria-label="Recent places"></div>
+
+  <main id="app" class="sheet" aria-live="polite">
+    <section class="block now" id="hero">
+      <p class="label"><span>01</span> Conditions</p>
+      <h1 id="place">—</h1>
+      <p id="local-time" class="meta">Loading…</p>
+
+      <div class="now-main">
+        <div id="temp" class="temp">--°</div>
+        <div class="now-side">
+          <div id="hero-icon" class="hero-icon" aria-hidden="true"></div>
+          <div id="condition" class="condition">—</div>
+          <div id="hilo" class="meta">H -- / L --</div>
+          <div id="feels" class="meta">Feels --</div>
+        </div>
+      </div>
+
+      <dl class="stats">
+        <div><dt>Wind</dt><dd id="wind">--</dd></div>
+        <div><dt>Humidity</dt><dd id="humidity">--</dd></div>
+        <div><dt>UV</dt><dd id="uv">--</dd></div>
+        <div><dt>Pressure</dt><dd id="pressure">--</dd></div>
+        <div><dt>Sunrise</dt><dd id="sunrise">--</dd></div>
+        <div><dt>Sunset</dt><dd id="sunset">--</dd></div>
+      </dl>
+    </section>
+
+    <section class="block air" id="aqi-card">
+      <p class="label"><span>02</span> Air</p>
+      <div class="air-head">
+        <div id="aqi-value" class="aqi-num">--</div>
+        <div>
+          <div id="aqi-label" class="aqi-label">—</div>
+          <p class="meta">US AQI</p>
+        </div>
+      </div>
+      <div class="scale" id="aqi-scale" aria-hidden="true">
+        <div class="scale-bands"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="scale-marker" id="aqi-marker"></div>
+        <div class="scale-ticks"><span>0</span><span>50</span><span>100</span><span>150</span><span>200</span><span>300</span></div>
+      </div>
+      <p id="aqi-advice" class="advice"></p>
+      <table class="pollutants"><tbody id="pollutants"></tbody></table>
+    </section>
+
+    <section class="block span">
+      <div class="block-head">
+        <p class="label"><span>03</span> Next 24 hours</p>
+        <div class="seg" role="tablist" aria-label="Hourly metric">
+          <button role="tab" class="active" data-metric="temp">Temperature</button>
+          <button role="tab" data-metric="rain">Rain</button>
+          <button role="tab" data-metric="wind">Wind</button>
+        </div>
+      </div>
+      <div class="hourly-strip" id="hourly-strip"></div>
+      <div class="chart" id="hourly-chart"></div>
+    </section>
+
+    <section class="block week">
+      <p class="label"><span>04</span> The week</p>
+      <ul class="daily" id="daily"></ul>
+    </section>
+
+    <section class="block air-fc">
+      <div class="block-head">
+        <p class="label"><span>05</span> Air, coming days</p>
+        <span class="meta">hourly</span>
+      </div>
+      <div class="chart" id="aqi-chart"></div>
+      <div class="legend" id="aqi-legend"></div>
+    </section>
+  </main>
+
+  <div id="error" class="toast" role="alert" hidden></div>
+
+  <footer class="colophon">
+    <span>Almanac</span>
+    <span>Forecast &amp; CAMS air data via <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></span>
+  </footer>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
